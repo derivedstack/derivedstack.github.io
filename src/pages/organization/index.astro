@@ -1,0 +1,149 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { renderInlineMath } from "../../utils/math";
+
+const entries = await getCollection("organization");
+
+const termOrder = [
+  'Winter',
+  'Spring',
+  'Summer',
+  'Fall',
+];
+
+function termRank(period: string) {
+    const match = period.match(/^(Winter|Spring|Summer|Fall)\s+(\d{4})$/);
+
+    if (!match) return -1;
+
+    const [, term, year] = match;
+    const seasonIndex = termOrder.indexOf(term);
+
+    return Number(year) * 4 + seasonIndex;
+}
+
+const sortedEntries = [...entries].sort(
+    (a, b) =>
+        termRank(b.data.period) - termRank(a.data.period)
+);
+
+const groupedEntries = sortedEntries.reduce((groups, entry) => {
+    const period = entry.data.period;
+
+    if (!groups.has(period)) {
+        groups.set(period, []);
+    }
+
+    groups.get(period)!.push(entry);
+
+    return groups;
+}, new Map<string, typeof entries>());
+---
+
+<BaseLayout title='Organization'>
+    <h1>Organization</h1>
+    <p class='organization-intro'>A collection of reading groups, seminars, and other academic activities, that I have organized or co-organized, listed in reverse chronological order.</p>
+    
+    { groupedEntries.size > 0 ? (
+      <div class="organization-groups">
+                {[...groupedEntries.entries()].map(([period, periodEntries]) => (
+                    <section class="term-group">
+                        <h2 class="term-heading">{period}</h2>
+
+                        <ul class="organization-list">
+                            {periodEntries.map((entry) => (
+                                <li class="organization">
+                                    <div class="organization-description">
+                                        <h3 class="organization-title">
+                                            <a
+                                                href={`/organization/${entry.id}/`}
+                                                set:html={renderInlineMath(
+                                                    entry.data.title
+                                                )}
+                                            />
+                                        </h3>
+
+                                        <p
+                                            class="organization-summary"
+                                            set:html={renderInlineMath(
+                                                entry.data.description
+                                            )}
+                                        />
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                ))}
+            </div>
+        ) : (
+            <p class="empty-organization">
+                No organization activities yet.
+            </p>
+        )}
+</BaseLayout>
+
+<style>
+    h1 {
+        margin-bottom: 0.5rem;
+    }
+
+    .organization-intro {
+        max-width: 40rem;
+        margin: 0 0 2rem;
+        color: var(--muted);
+        line-height: 1.65;
+    }
+
+    .term-group {
+        margin-top: 2.25rem;
+    }
+
+    .term-heading {
+        margin: 0 0 0.8rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    .organization-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .organization {
+        padding: 1.1rem 0;
+        border-top: 1px solid var(--border);
+    }
+
+    .organization-title {
+        margin: 0 0 0.35rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
+    .organization-title a {
+        text-decoration: none;
+    }
+
+    .organization-title a:hover {
+        color: var(--accent-hover);
+    }
+
+    .organization-summary {
+        margin: 0 0 0.5rem;
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.65;
+    }
+
+    .organization-role {
+        color: var(--muted);
+        font-size: 0.8rem;
+    }
+
+    .empty-organization {
+        color: var(--muted);
+    }
+</style>

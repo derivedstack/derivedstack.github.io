@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import ActivityTerm from '../../components/ActivityTerm.astro';
+
+const seasonRank: Record<string, number> = {
+  Winter: 4,
+  Fall: 3,
+  Summer: 2,
+  Spring: 1,
+};
+
+function termKey(term: string): number {
+  const [season, year] = term.split(' ');
+  return Number(year) * 10 + (seasonRank[season] ?? 0);
+}
+
+const terms = (await getCollection('activities')).sort(
+    (a, b) => termKey(b.data.term) - termKey(a.data.term),
+);
+---
+
+<BaseLayout title='Activities'>
+    <h1>Activities</h1>
+    <p class="intro">List of conferences, seminars, workshops, and schools which I have attended or plan to attend in reverse chronological order.</p>
+
+    { terms.map((t) => <ActivityTerm term={t.data.term} entries={t.data.entries} />) }
+</BaseLayout>
+
+<style>
+    h1 {
+        margin-bottom: 0.5rem;
+    }
+
+    .intro {
+        color: var(--muted);
+        margin: 0 0 2.5rem;
+        max-width: 40rem;
+    }
+</style>

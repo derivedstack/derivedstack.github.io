@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { renderInlineMath } from '../../../utils/math';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+  return tags.map((tag) => ({ params: { tag }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .filter((post) => post.data.tags.includes(tag))
+  .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+---
+
+<BaseLayout title={`Tag: ${tag}`} description={`Blog posts tagged ${tag}.`}>
+  <section class="blog-index" aria-labelledby="tag-title">
+    <a class="back-to-blog" href="/blog/">← All posts</a>
+    <h1>{tag}</h1>
+    <p class="blog-intro">Posts filed under this topic.</p>
+
+    <ol class="blog-list">
+      {posts.map((post) => (
+        <li class="blog-post-summary">
+          <time class="post-date" datetime={post.data.published.toISOString()}>
+            {post.data.published.toLocaleDateString('en', {
+              year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
+            })}
+          </time>
+          <div class="post-summary-content">
+            <h2 class="post-title"><a href={`/blog/${post.id}/`} set:html={renderInlineMath(post.data.title)} /></h2>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+    h1 {
+        margin-bottom: 0.5rem;
+    }
+
+    .blog-intro {
+        max-width: 40rem;
+        margin: 0 0 2rem;
+        color: var(--muted);
+    }
+
+</style>

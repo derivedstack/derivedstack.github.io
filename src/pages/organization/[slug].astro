@@ -1,0 +1,135 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { renderInlineMath } from '../../utils/math';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('organization');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.description}>
+  <article class="article">
+    <header class="article-header">
+      <a class="back-to-organization" href="/organization/">← Organization</a>
+      <h1 set:html={renderInlineMath(entry.data.title)} />
+      <div class="article-meta">
+        <time>{entry.data.period.replace(/(\w+)\s+(\d{4})/, '$1 term $2')}</time>
+      </div>
+    </header>
+
+    <div class="article-content">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+    .article-header {
+        margin-bottom: 2rem;
+    }
+
+    .article-header h1 {
+        margin-bottom: 0.65rem;
+        font-size: clamp(1.8rem, 5vw, 2.25rem);
+    }
+
+    .back-to-organization {
+        display: inline-block;
+        margin-bottom: 1.25rem;
+        color: var(--muted);
+        font-size: 0.88rem;
+    }
+
+    .article-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        color: var(--muted);
+        font-size: 0.86rem;
+    }
+
+    .article-content {
+        overflow-wrap: anywhere;
+    }
+
+    .article-content > :first-child {
+        margin-top: 0;
+    }
+
+    .article-content p {
+        margin: 0 0 1.25rem;
+    }
+
+    .article-content h2,
+    .article-content h3,
+    .article-content h4 {
+        scroll-margin-top: 1.5rem;
+    }
+
+    .article-content :global(blockquote) {
+        margin: 1.5rem 0;
+        padding: 0rem 0 0rem 1rem;
+        border-left: 3px solid var(--border);
+    }
+
+    .article-content pre {
+        overflow-x: auto;
+        margin: 1.5rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #f0f0f2;
+        font-size: 0.84rem;
+        line-height: 1.6;
+        tab-size: 2;
+    }
+
+    .article-content :not(pre) > code {
+        padding: 0.12rem 0.32rem;
+        border-radius: 3px;
+        background: rgba(134, 134, 139, 0.13);
+        font-size: 0.88em;
+    }
+
+    .article-content img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 1.5rem auto;
+    }
+
+    .article-content table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+    }
+
+    .article-content th,
+    .article-content td {
+        padding: 0.45rem 0.7rem;
+        border: 1px solid var(--border);
+        text-align: left;
+    }
+
+    .article-content th {
+        background: rgba(134, 134, 139, 0.1);
+    }
+
+    .article-content .katex-display {
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 0.25rem 0;
+    }
+
+</style>
+

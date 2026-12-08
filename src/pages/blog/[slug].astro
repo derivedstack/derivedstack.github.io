@@ -1,0 +1,341 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { renderInlineMath } from '../../utils/math';
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
+import remarkMath from 'remark-math';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+
+const wordCount = (post.body ?? '')
+  .replace(/```[\s\S]*?```/g, ' ')
+  .replace(/`[^`]*`/g, ' ')
+  .replace(/\$\$?[\s\S]*?\$\$?/g, ' ')
+  .trim()
+  .split(/\s+/)
+  .filter(Boolean).length;
+const readingMinutes = Math.max(1, Math.ceil(wordCount / 220));
+
+type MarkdownNode = {
+  type: string;
+  value?: string;
+  depth?: number;
+  children?: MarkdownNode[];
+};
+
+const markdownTree = unified()
+  .use(remarkParse)
+  .use(remarkMath)
+  .parse(post.body ?? '') as unknown as MarkdownNode;
+
+function collectHeadings(node: MarkdownNode): MarkdownNode[] {
+  if (node.type === 'heading') {
+    return [node];
+  }
+
+  return (node.children ?? []).flatMap(collectHeadings);
+}
+
+function extractHeadingText(node: MarkdownNode): string {
+  if (node.type === 'inlineMath') {
+    return `$${node.value ?? ''}$`;
+  }
+
+  if (node.type === 'inlineCode' || node.type === 'text') {
+    return node.value ?? '';
+  }
+
+  if (node.type === 'break') {
+    return ' ';
+  }
+
+  return (node.children ?? []).map(extractHeadingText).join('');
+}
+
+const markdownHeadings = collectHeadings(markdownTree);
+
+const tocHeadings = headings
+  .map((heading, index) => ({
+    ...heading,
+    tocText: markdownHeadings[index]
+      ? extractHeadingText(markdownHeadings[index])
+      : heading.text,
+  }))
+  .filter((heading) => heading.depth === 2 || heading.depth === 3);
+
+function tagHref(tag: string) {
+  return `/blog/tags/${encodeURIComponent(tag)}/`;
+}
+
+const formattedDate = post.data.published.toLocaleDateString('en', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<BaseLayout title={post.data.title}>
+  <article class="blog-article">
+    <header class="article-header">
+      <a class="back-to-blog" href="/blog/">← Blog</a>
+      <h1 set:html={renderInlineMath(post.data.title)} />
+      <div class="article-meta">
+        <time datetime={post.data.published.toISOString()}>Published {formattedDate}</time>
+        <span aria-hidden="true">·</span>
+        <span>{readingMinutes} min read</span>
+      </div>
+      {post.data.tags.length > 0 && (
+        <ul class="post-tags article-tags" aria-label="Post tags">
+          {post.data.tags.map((tag) => (
+            <li><a class="tag" href={tagHref(tag)}>{tag}</a></li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    {tocHeadings.length > 0 && (
+      <nav class="article-toc" aria-label="Table of contents">
+        <h2>Contents</h2>
+        <ol>
+          {tocHeadings.map((heading) => (
+            <li class:list={[{ 'toc-subheading': heading.depth === 3 }]}>
+              <a href={`#${heading.slug}`} set:html={renderInlineMath(heading.tocText)}/>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <div class="article-content">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+    .article-header {
+        margin-bottom: 2rem;
+    }
+
+    .article-header h1 {
+        margin-bottom: 0.65rem;
+        font-size: clamp(1.8rem, 5vw, 2.25rem);
+    }
+
+    .back-to-blog {
+        display: inline-block;
+        margin-bottom: 1.25rem;
+        color: var(--muted);
+        font-size: 0.88rem;
+    }
+
+    .article-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        color: var(--muted);
+        font-size: 0.86rem;
+    }
+
+    .post-tags {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .article-tags {
+        margin-top: 0.85rem;
+    }
+
+    .article-toc {
+        margin: 2rem 0 2.5rem;
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface);
+    }
+
+    .article-toc h2 {
+        margin: 0 0 0.55rem;
+        font-size: 0.95rem;
+    }
+
+    .article-toc ol {
+        margin: 0;
+        padding-left: 1.2rem;
+        font-size: 0.9rem;
+    }
+
+    .article-toc li {
+        margin: 0.2rem 0;
+    }
+
+    .article-toc .toc-subheading {
+        margin-left: 0.85rem;
+        font-size: 0.86rem;
+    }
+
+    .tag {
+        display: inline-block;
+        padding: 0.08rem 0.48rem;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 0.76rem;
+        line-height: 1.6;
+        text-decoration: none;
+    }
+
+    .tag:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        text-decoration: none;
+    }
+
+    .article-content {
+        overflow-wrap: anywhere;
+    }
+
+    .article-content > :first-child {
+        margin-top: 0;
+    }
+
+    .article-content p {
+        margin: 0 0 1.25rem;
+    }
+
+    .article-content h2,
+    .article-content h3,
+    .article-content h4 {
+        scroll-margin-top: 1.5rem;
+    }
+
+    .article-content :global(blockquote) {
+        margin: 1.5rem 0;
+        padding: 0rem 0 0rem 1rem;
+        border-left: 3px solid var(--border);
+    }
+
+    .article-content pre {
+        overflow-x: auto;
+        margin: 1.5rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #f0f0f2;
+        font-size: 0.84rem;
+        line-height: 1.6;
+        tab-size: 2;
+    }
+
+    .article-content :not(pre) > code {
+        padding: 0.12rem 0.32rem;
+        border-radius: 3px;
+        background: rgba(134, 134, 139, 0.13);
+        font-size: 0.88em;
+    }
+
+    .article-content img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 1.5rem auto;
+    }
+
+    .article-content table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+    }
+
+    .article-content th,
+    .article-content td {
+        padding: 0.45rem 0.7rem;
+        border: 1px solid var(--border);
+        text-align: left;
+    }
+
+    .article-content th {
+        background: rgba(134, 134, 139, 0.1);
+    }
+
+    .article-content .katex-display {
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 0.25rem 0;
+    }
+
+    .article-content :global(details) {
+        margin: 1.25rem 0;
+        border: 1px solid var(--border, #d1d5db);
+        border-radius: 10px;
+        background: var(--bg, transparent);
+        overflow: hidden;
+        transition: border-color 0.2s ease;
+    }
+
+    .article-content :global(details > summary) {
+    list-style: none;
+    cursor: pointer;
+    padding: 0.3rem 1rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.article-content :global(details > summary::-webkit-details-marker) {
+    display: none;
+}
+
+.article-content :global(details > summary::before) {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.2s ease;
+}
+
+.article-content :global(details[open] > summary::before) {
+    transform: rotate(45deg);
+}
+
+.article-content :global(details > summary:hover) {
+    background: rgba(127, 127, 127, 0.08);
+}
+
+.article-content :global(details[open] > summary) {
+    border-bottom: 1px solid var(--border, #d1d5db);
+}
+
+.article-content :global(details[open] > :not(summary)) {
+    margin-left: 1.25rem;
+    margin-right: 1.25rem;
+}
+
+.article-content :global(.qed) {
+    float: right;
+    font-size: 1.2rem;
+    margin-left: 0.5rem;
+    line-height: 1;
+}
+</style>

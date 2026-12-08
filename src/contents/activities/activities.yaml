@@ -1,0 +1,49 @@
+
+- id: winter-2027
+  term: "Winter 2027"
+  entries:
+    - title: "2027 Mathematics Conference for Undergraduate Students"
+      start: 2027-01-15
+      end: 2027-01-16
+      institution: "Sungkyunkwan University"
+      location: "Suwon, Korea"
+    - title: "KIAS-LFANT Automorphic/p-adic Representations in the Langlands Program"
+      start: 2027-01-11
+      end: 2027-01-14
+      institution: "Korea Institute for Advanced Study"
+      location: "Seoul, Korea"
+
+
+- id: fall-2026
+  term: "Fall 2026"
+  entries:
+    - title: "KMS Annual Meeting"
+      start: 2026-10-30
+      end: 2026-10-31
+      institution: "Gwangju Institute of Science and Technology"
+      location: "Gwangju, Korea"
+    - title: "Deformation Theory of Embedded Curves and Its Applications"
+      start: 2026-09-17
+      end: 2026-09-18
+      institution: "Korea University"
+      location: "Seoul, Korea"
+
+- id: summer-2026
+  term: "Summer 2026"
+  entries:
+    - title: "Workshop for Young Mathematicians in Korea"
+      start: 2026-08-19
+      end: 2026-08-20
+      institution: "Korea Advanced Institute of Science and Technology"
+      location: "Daejeon, Korea"
+    - title: "AGSTA Conference on Tensors and Related topics"
+      start: 2026-08-10
+      end: 2026-08-14
+      institution: "Pusan National University"
+      location: "Busan, Korea"
+    - title: "International Conference for the 80th Anniversary of the Korean Mathematical Society"
+      start: 2026-06-22
+      end: 2026-06-25
+      institution: "Science and Technology Center"
+      location: "Seoul, Korea"
+
