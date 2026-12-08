@@ -113,7 +113,6 @@ $$
 \Sigma^{p,q}:\mathrm{Spc}(S)_*\leftrightarrows\mathrm{Spc}(S)_*:\Omega^{p,q}.
 $$
 
-
 ## Motivic stable homotopy theory
 
 We briefly recall the definition of the stable $\infty$-category of spectra $\mathrm{Sp}$. 
@@ -129,7 +128,6 @@ We briefly recall the definition of the stable $\infty$-category of spectra $\ma
 >$$
 >\mathrm{Mod}_\mathcal{C}(\mathrm{Pr}^L)[X^{-1}]\simeq\mathrm{Mod}_{\mathcal{C}[X^{-1}]}(\mathrm{Pr}^L).
 >$$
-
 
 >**Definition 9.** For $\mathcal{D}\in\mathrm{Mod}_\mathcal{C}(\mathrm{Pr}^L)$, the **formal inversion** of $X\in\mathcal{C}$ in $\mathcal{D}$ is $\mathcal{D}[X^{-1}]$.
 
@@ -203,9 +201,6 @@ The object $\mathrm{MGL}_S$ is an $E_\infty$-ring object in $\mathrm{SH}(S)$ and
 >$$
 >
 >One can extend this to all $p,q\in\mathbb{Z}$ by Bass construction.
-
-
-
 
 If $k\subseteq\mathbb{C}$ is a subfield then there is a Betti realization functor
 
@@ -343,7 +338,7 @@ In this section we state some features of the motivic cohomology.
 
 In fact, the motivic cohomology groups agree with higher Chow groups.
 
->**Theorem 24 (Voevodsky).** Let $X$ be a smooth variety. Then,
+>**Theorem 24.** (Voevodsky) Let $X$ be a smooth variety. Then,
 >
 >$$
 >H^p(X,\mathbb{Z}(q))=\begin{cases}\mathrm{CH}^q(X,2q-p) & q\geq 0\text{ and }2q-p\geq 0\\0 & \text{otherwise}\end{cases}
@@ -357,7 +352,7 @@ $$
 H^{2q,q}(X,A)\cong\mathrm{CH}^q(X)\otimes A.
 $$
 
->**Theorem 25 (Vanishing theorem, [[MVC06, Theorem 3.6, Theorem 19.3]](https://www.claymath.org/library/monographs/cmim02.pdf)).** If $X$ is smooth, then
+>**Theorem 25.** (Vanishing theorem, [[MVC06, Theorem 3.6, Theorem 19.3]](https://www.claymath.org/library/monographs/cmim02.pdf)) If $X$ is smooth, then
 >
 >$$
 >H^{p,q}(X,A)=0
@@ -367,7 +362,7 @@ $$
 
 
 
->**Theorem 26 (Bloch-Kato).** Let $X$ be a smooth scheme over $k$, and let $\ell$ be an invertible element in $k$. Then the natural map
+>**Theorem 26.** (Bloch-Kato) Let $X$ be a smooth scheme over $k$, and let $\ell$ be an invertible element in $k$. Then the natural map
 >
 >$$
 >H^p_\mathrm{mot}(X,\mathbb{Z}/\ell(q))\to H^p_\mathrm{\acute{e}t}(X,\mathbb{Z}/\ell(q))
